@@ -2,10 +2,7 @@
   "mcpServers": {
     "tryform": {
       "type": "http",
-      "url": "https://mcp.tryform.io/mcp",
-      "headers": {
-        "Authorization": "Bearer ${TRYFORM_API_KEY}"
-      }
+      "url": "https://mcp.tryform.io/mcp"
     },
     "tryform-docs": {
       "type": "http",

@@ -4,19 +4,26 @@ Connects your coding agent to [TryForm](https://tryform.io):
 
 - **`tryform`** — the TryForm MCP server (`https://mcp.tryform.io/mcp`): create
   and update forms, read and delete submissions, manage webhooks and ephemeral
-  forms. Needs a TryForm workspace API key.
+  forms. Signs in with OAuth 2.1, or takes a TryForm workspace API key.
 - **`tryform-docs`** — the TryForm docs MCP server
-  (`https://docs.tryform.io/mcp`): search and read the documentation. No key
-  needed.
+  (`https://docs.tryform.io/mcp`): search and read the documentation. Public,
+  no sign-in or key.
 
-## Get an API key
+## Authentication
 
-Create one in the TryForm dashboard on your workspace's **API Keys** page and export it
-in the shell your agent starts from. Never commit it.
+- **OAuth 2.1 (default).** `.mcp.json` lists the server by URL with no
+  `Authorization` header, so OAuth-capable clients discover sign-in from the
+  server's `401` and RFC 9728 metadata. You pick a workspace and scopes on the
+  TryForm consent screen, and can revoke the app later under **Settings →
+  Connected apps**.
+- **API key (`tf_live_...`).** For CI, headless and CLI agents that can't open
+  a browser. Create one on your workspace's **API keys** page and send it as
+  `Authorization: Bearer tf_live_...`. Never commit it.
 
-```bash
-export TRYFORM_API_KEY="tf_live_..."
-```
+`.mcp.json` deliberately ships no `Authorization` header: a header with an
+unset or unexpanded `${TRYFORM_API_KEY}` reaches the server as an invalid key
+(`401 invalid_api_key`) instead of a clean "sign in" challenge, which stops
+some clients from falling back to OAuth.
 
 ## Claude Code
 
@@ -26,13 +33,17 @@ claude plugin install tryform@tryform
 ```
 
 Inside Claude Code the same works as `/plugin marketplace add tryform/tryform-plugin`
-then `/plugin install tryform@tryform`. The plugin's `.mcp.json` reads
-`${TRYFORM_API_KEY}` from your environment.
+then `/plugin install tryform@tryform`. Run `/mcp`, select `tryform` and choose
+**Authenticate** to sign in.
 
-Without the plugin:
+Without the plugin, or with an API key for headless use:
 
 ```bash
+# OAuth
+claude mcp add --transport http tryform https://mcp.tryform.io/mcp
+# API key (CI / headless)
 claude mcp add --transport http tryform https://mcp.tryform.io/mcp --header "Authorization: Bearer $TRYFORM_API_KEY"
+# Docs (public)
 claude mcp add --transport http tryform-docs https://docs.tryform.io/mcp
 ```
 
@@ -67,17 +78,28 @@ servers use `serverUrl`:
 }
 ```
 
-> **Unverified:** `agy plugin validate` accepts this shape (`serverUrl` is
-> required), but it does not check unknown keys, so whether Antigravity sends
-> `headers`, and whether it expands `${VAR}` placeholders, could not be
-> confirmed locally. Paste the literal key until that is confirmed. This repo
-> deliberately ships no Antigravity `mcp_config.json`, and keeps MCP and
-> variable fields out of `.antigravity-plugin/plugin.json`, for the same reason.
->
-> `.antigravity-plugin/plugin.json` validates against
-> `https://antigravity.google/schemas/v1/plugin.json`. The locally installed
-> `agy` 1.1.22 only reads a root-level `plugin.json` and has no `--strict`
-> flag; a copy of the manifest placed at the root passes `agy plugin validate`.
+Paste the literal key: `${TRYFORM_API_KEY}`-style placeholders are not
+expanded (see below). Whether Antigravity can sign in with OAuth instead has
+not been verified; if it can, drop `headers` from the `tryform` entry.
+
+### Known `agy` 1.1.22 caveats (verified)
+
+- **`agy plugin install` ignores `.antigravity-plugin/plugin.json`.** It falls
+  back to `.claude-plugin/` and this repo's `.mcp.json`, and it turns the two
+  HTTP servers into **empty `stdio` entries** that cannot connect. Add the
+  servers to `mcp_config.json` by hand as shown above instead of relying on the
+  installed plugin's MCP entries.
+- **`${TRYFORM_API_KEY}` is not interpolated in `headers.Authorization`.** The
+  placeholder is sent literally and the server answers `401 invalid_api_key`.
+  Use the literal `Bearer tf_live_...` value in your own (uncommitted)
+  `mcp_config.json`.
+- `agy` 1.1.22 only reads a root-level `plugin.json` and has no `--strict`
+  flag; a copy of `.antigravity-plugin/plugin.json` placed at the root passes
+  `agy plugin validate`. The manifest itself validates against
+  `https://antigravity.google/schemas/v1/plugin.json`.
+
+This repo therefore ships no Antigravity `mcp_config.json`, and keeps MCP and
+variable fields out of `.antigravity-plugin/plugin.json`.
 
 ## Cursor
 
@@ -87,8 +109,7 @@ servers use `serverUrl`:
 {
   "mcpServers": {
     "tryform": {
-      "url": "https://mcp.tryform.io/mcp",
-      "headers": { "Authorization": "Bearer ${env:TRYFORM_API_KEY}" }
+      "url": "https://mcp.tryform.io/mcp"
     },
     "tryform-docs": {
       "url": "https://docs.tryform.io/mcp"
@@ -97,15 +118,20 @@ servers use `serverUrl`:
 }
 ```
 
+Cursor starts the OAuth sign-in for `tryform`. For an API key instead, add
+`"headers": { "Authorization": "Bearer ${env:TRYFORM_API_KEY}" }` to the
+`tryform` entry.
+
 ## Files
 
 | Path                              | Purpose                                        |
 | --------------------------------- | ---------------------------------------------- |
 | `.claude-plugin/plugin.json`      | Claude Code plugin manifest                    |
 | `.claude-plugin/marketplace.json` | Lets this repo act as its own marketplace      |
-| `.mcp.json`                       | The two MCP servers the plugin adds            |
+| `.mcp.json`                       | The two MCP servers the plugin adds (no auth header, so OAuth) |
 | `.antigravity-plugin/plugin.json` | Antigravity manifest: name, logo, prompts      |
-| `assets/logo.svg`                 | Square TryForm logo                            |
+| `assets/logo.svg`                 | Square TryForm logo (SVG)                      |
+| `assets/logo.png`, `assets/logo-192.png` | Square 512 and 192 px PNGs for directory and marketplace submissions |
 
 ## License
 
