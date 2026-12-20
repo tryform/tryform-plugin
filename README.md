@@ -46,6 +46,13 @@ Antigravity reads MCP servers from `mcp_config.json` (in the app/IDE: **Agent
 panel → … → MCP Servers → Manage MCP Servers → View raw config**). Remote
 servers use `serverUrl`:
 
+### Antigravity CLI (`1.1.22`) notes
+
+- `agy plugin install` on `1.1.22` falls back to reading `.claude-plugin/` and converts HTTP entries in `.mcp.json` into empty `stdio` entries (and ignores `.antigravity-plugin/plugin.json`). Configure both servers manually in `~/.gemini/config/mcp_config.json` using `serverUrl`:
+  - `tryform-docs`: `{ "serverUrl": "https://docs.tryform.io/mcp" }`
+  - `tryform`: `{ "serverUrl": "https://mcp.tryform.io/mcp", "headers": { "Authorization": "Bearer tf_live_YOUR_KEY" } }`
+- `agy 1.1.22` does **not** interpolate `${TRYFORM_API_KEY}` inside `headers.Authorization` (it sends the literal string and receives `401 Unauthorized`). Until OAuth 2.1 is live, use a scoped key directly in local config and avoid committing that file.
+
 ```json
 {
   "mcpServers": {
