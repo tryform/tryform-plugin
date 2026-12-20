@@ -1,0 +1,13 @@
+{
+  "name": "tryform",
+  "version": "1.0.0",
+  "description": "TryForm for coding agents: manage forms, submissions and webhooks through the TryForm MCP server, and search the TryForm docs.",
+  "author": {
+    "name": "TryForm",
+    "url": "https://tryform.io"
+  },
+  "homepage": "https://docs.tryform.io",
+  "repository": "https://github.com/tryform/tryform-plugin",
+  "license": "MIT",
+  "keywords": ["tryform", "forms", "form-backend", "mcp", "webhooks"]
+}

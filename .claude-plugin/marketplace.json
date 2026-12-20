@@ -1,0 +1,20 @@
+{
+  "name": "tryform",
+  "owner": {
+    "name": "TryForm",
+    "url": "https://tryform.io"
+  },
+  "metadata": {
+    "description": "Official TryForm plugins for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "tryform",
+      "source": "./",
+      "description": "Manage TryForm forms, submissions and webhooks over MCP, and search the TryForm docs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "homepage": "https://docs.tryform.io"
+    }
+  ]
+}

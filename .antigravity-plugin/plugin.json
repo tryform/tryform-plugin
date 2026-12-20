@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tryform",
+  "displayName": "TryForm",
+  "version": "1.0.0",
+  "description": "Manage TryForm forms, submissions and webhooks over MCP, and search the TryForm docs.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Create a TryForm contact form with name, email and message fields",
+    "Show me the latest submissions for my signup form",
+    "Add a webhook that posts new submissions to my endpoint"
+  ]
+}
